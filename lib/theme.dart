@@ -319,26 +319,22 @@ class AppTheme {
 
   // ─── Shadow Helpers ───────────────────────────────────────────
   static List<BoxShadow> get cardShadow => [
-    BoxShadow(color: AppColors.slate900.withOpacity(0.06), blurRadius: 20, offset: const Offset(0, 6)),
-    BoxShadow(color: AppColors.slate900.withOpacity(0.03), blurRadius: 6, offset: const Offset(0, 2)),
+    BoxShadow(color: AppColors.slate900.withOpacity(0.07), blurRadius: 12, offset: const Offset(0, 4)),
   ];
 
   static List<BoxShadow> cardShadowColored(Color color) => [
-    BoxShadow(color: color.withOpacity(0.18), blurRadius: 24, offset: const Offset(0, 8)),
-    BoxShadow(color: AppColors.slate900.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2)),
+    BoxShadow(color: color.withOpacity(0.16), blurRadius: 14, offset: const Offset(0, 5)),
   ];
 
   static List<BoxShadow> get floatingShadow => [
-    BoxShadow(color: AppColors.slate900.withOpacity(0.16), blurRadius: 32, offset: const Offset(0, 12)),
-    BoxShadow(color: AppColors.slate900.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 3)),
+    BoxShadow(color: AppColors.slate900.withOpacity(0.14), blurRadius: 16, offset: const Offset(0, 6)),
   ];
 
   static List<BoxShadow> get inputShadow => [
-    BoxShadow(color: AppColors.slate900.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+    BoxShadow(color: AppColors.slate900.withOpacity(0.03), blurRadius: 6, offset: const Offset(0, 1)),
   ];
 
   static List<BoxShadow> primaryGlow(Color color) => [
-    BoxShadow(color: color.withOpacity(0.4), blurRadius: 22, offset: const Offset(0, 6)),
-    BoxShadow(color: color.withOpacity(0.15), blurRadius: 8, offset: const Offset(0, 2)),
+    BoxShadow(color: color.withOpacity(0.35), blurRadius: 12, offset: const Offset(0, 4)),
   ];
 }

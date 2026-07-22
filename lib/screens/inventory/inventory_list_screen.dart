@@ -172,8 +172,6 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                     icon: Icons.inventory_2_outlined,
                     title: _searchQuery.isNotEmpty ? 'No products found' : 'No products yet',
                     subtitle: _searchQuery.isNotEmpty ? 'Try a different search term.' : 'Add your first product to get started.',
-                    buttonLabel: 'Add Product',
-                    onAction: () => Navigator.pushNamed(context, AppRoutes.addEditProduct),
                   )
                 : _isGrid
                     ? _buildGrid(filtered, categories, isDark, cs, cur)
