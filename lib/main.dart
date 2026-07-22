@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'theme.dart';
@@ -13,6 +14,14 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    // Firestore's default realtime-listener transport (fetch-based WebChannel)
+    // gets silently blocked by some antivirus/firewall/VPN setups, causing
+    // .snapshots().listen() to hang forever with no data and no error.
+    // Forcing long-polling works around that.
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: true,
+      webExperimentalAutoDetectLongPolling: true,
+    );
   } catch (e) {
     debugPrint('Firebase initialization failed: $e');
   }

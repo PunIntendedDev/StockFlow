@@ -55,6 +55,7 @@ class ResponsiveLayout {
 }
 
 /// Centers content and caps width on large screens.
+/// Uses heightFactor so Align shrink-wraps in unbounded sliver/viewport height.
 class ResponsiveContent extends StatelessWidget {
   final Widget child;
   final double? maxWidth;
@@ -69,17 +70,22 @@ class ResponsiveContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth ?? AppBreakpoints.contentMaxWidth),
-        child: padding != null ? Padding(padding: padding!, child: child) : child,
+    return SizedBox(
+      width: double.infinity,
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth ?? AppBreakpoints.contentMaxWidth),
+          child: padding != null ? Padding(padding: padding!, child: child) : child,
+        ),
       ),
     );
   }
 }
 
 /// Wraps a bottom nav bar so it doesn't stretch across desktop viewports.
+/// Must shrink-wrap height — bare Align expands to full scaffold height.
 class ResponsiveNavBar extends StatelessWidget {
   final Widget child;
 
@@ -90,12 +96,17 @@ class ResponsiveNavBar extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppBreakpoints.navMaxWidth),
-            child: child,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppBreakpoints.navMaxWidth),
+                child: child,
+              ),
+            ),
+          ],
         ),
       ),
     );
