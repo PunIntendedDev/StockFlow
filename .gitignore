@@ -46,8 +46,9 @@ app.*.map.json
 
 # ===== WEB SPECIFIC =====
 # Firebase web config (contains API keys - DO NOT COMMIT)
-web/firebase.json
+firebase.json
 lib/firebase_options.dart
+.firebaserc
 
 # Firebase CLI logs
 firebase-debug.log
