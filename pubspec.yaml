@@ -1,0 +1,28 @@
+name: smart_inventory_manager
+description: A modern, professional Smart Inventory Manager for Small Shops.
+version: 1.0.0+1
+
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  intl: ^0.19.0
+  firebase_core: ^4.12.0
+  cloud_firestore: ^6.7.0
+  firebase_auth: ^6.5.5
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
