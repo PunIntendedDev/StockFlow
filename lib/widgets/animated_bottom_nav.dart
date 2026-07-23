@@ -37,14 +37,8 @@ class AnimatedBottomNav extends StatelessWidget {
           return Container(
             height: 62,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [AppColors.darkCard, AppColors.darkCardAlt]
-                    : [Colors.white, AppColors.slate50],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              borderRadius: BorderRadius.circular(22),
+              color: isDark ? AppColors.darkCard : Colors.white,
+              borderRadius: BorderRadius.circular(14),
               boxShadow: AppTheme.floatingShadow,
               border: Border.all(
                 color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -61,14 +55,9 @@ class AnimatedBottomNav extends StatelessWidget {
                     width: itemWidth - 12,
                     height: 50,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          cs.primary.withOpacity(isDark ? 0.22 : 0.14),
-                          cs.primary.withOpacity(isDark ? 0.10 : 0.06),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: cs.primary.withOpacity(0.15)),
+                      color: cs.primary.withOpacity(isDark ? 0.18 : 0.10),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: cs.primary.withOpacity(0.3)),
                     ),
                   ),
                 ),

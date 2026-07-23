@@ -18,9 +18,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   final _db = DatabaseService();
   final List<SaleItem> _cart = [];
   double _discount = 0.0;
+  final _discountCtrl = TextEditingController();
   String _paymentMethod = 'Cash';
   String _searchQuery = '';
   bool _showCheckoutSuccess = false;
+  bool _showCart = false;
 
   @override
   void initState() {
@@ -31,6 +33,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   @override
   void dispose() {
     _db.removeListener(_onDbChange);
+    _discountCtrl.dispose();
     super.dispose();
   }
 
@@ -57,6 +60,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       } else {
         _cart.add(SaleItem(product: p, quantity: 1));
       }
+      _showCart = true;
     });
   }
 
@@ -85,6 +89,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       _showCheckoutSuccess = true;
       _cart.clear();
       _discount = 0.0;
+      _discountCtrl.clear();
+      _showCart = false;
     });
     await Future.delayed(const Duration(seconds: 2));
     if (mounted) setState(() => _showCheckoutSuccess = false);
@@ -137,14 +143,17 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   Widget _narrowLayout(bool isDark, ColorScheme cs, String cur) {
     return Column(
       children: [
-        Expanded(child: _cart.isEmpty ? _productBrowser(isDark, cs) : _cartPanel(isDark, cs, cur)),
+        Expanded(child: _showCart && _cart.isNotEmpty ? _cartPanel(isDark, cs, cur) : _productBrowser(isDark, cs)),
         if (_cart.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-            child: TextButton.icon(
-              icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Add More Items'),
-              onPressed: () => setState(() {}),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                icon: Icon(_showCart ? Icons.arrow_back_rounded : Icons.shopping_cart_rounded),
+                label: Text(_showCart ? 'Add More Items' : 'View Cart ($_cartTotal)'),
+                onPressed: () => setState(() => _showCart = !_showCart),
+              ),
             ),
           ),
       ],
@@ -180,7 +189,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                     final inCart = _cart.where((e) => e.product.id == p.id).fold(0, (s, e) => s + e.quantity);
                     return GestureDetector(
                       onTap: () => _addToCart(p),
-                      child: Container(
+                      child: Opacity(
+                        opacity: p.quantity == 0 ? 0.5 : 1.0,
+                        child: Container(
                         decoration: BoxDecoration(
                           color: inCart > 0
                               ? cs.primary.withOpacity(0.08)
@@ -218,13 +229,14 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                           child: Text('×$inCart', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
                                         )
                                       else if (p.quantity == 0)
-                                        const Text('Out', style: TextStyle(color: AppColors.red500, fontSize: 11, fontWeight: FontWeight.w700)),
+                                        Text('Out', style: TextStyle(color: cs.error, fontSize: 11, fontWeight: FontWeight.w700)),
                                     ],
                                   ),
                                 ],
                               ),
                             ),
                           ],
+                        ),
                         ),
                       ),
                     );
@@ -263,8 +275,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                         margin: const EdgeInsets.only(bottom: 10),
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 16),
-                        decoration: BoxDecoration(color: AppColors.red50, borderRadius: BorderRadius.circular(14)),
-                        child: const Icon(Icons.delete_outline_rounded, color: AppColors.red500),
+                        decoration: BoxDecoration(color: cs.errorContainer, borderRadius: BorderRadius.circular(14)),
+                        child: Icon(Icons.delete_outline_rounded, color: cs.error),
                       ),
                       onDismissed: (_) => _removeItemCompletely(item),
                       child: Container(
@@ -288,9 +300,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             ),
                             Row(
                               children: [
-                                GestureDetector(onTap: () => _removeFromCart(item), child: Container(width: 28, height: 28, decoration: BoxDecoration(color: AppColors.red50, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.remove_rounded, size: 16, color: AppColors.red500))),
+                                GestureDetector(onTap: () => _removeFromCart(item), child: Container(width: 28, height: 28, decoration: BoxDecoration(color: cs.errorContainer, borderRadius: BorderRadius.circular(8)), child: Icon(Icons.remove_rounded, size: 16, color: cs.error))),
                                 Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text('${item.quantity}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
-                                GestureDetector(onTap: () => _addToCart(item.product), child: Container(width: 28, height: 28, decoration: BoxDecoration(color: AppColors.emerald50, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.add_rounded, size: 16, color: AppColors.emerald600))),
+                                GestureDetector(onTap: () => _addToCart(item.product), child: Container(width: 28, height: 28, decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(8)), child: Icon(Icons.add_rounded, size: 16, color: cs.primary))),
                                 const SizedBox(width: 12),
                                 Text('$cur${item.totalPrice.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                               ],
@@ -308,8 +320,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12, offset: const Offset(0, -4))],
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+            border: Border(top: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder)),
+            boxShadow: AppTheme.floatingShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -348,14 +361,36 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Discount ($cur):', style: const TextStyle(fontSize: 13)),
+                  Text('Discount', style: Theme.of(context).textTheme.bodyMedium),
                   SizedBox(
-                    width: 72, height: 28,
+                    width: 120,
+                    height: 40,
                     child: TextField(
+                      controller: _discountCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), isDense: true),
-                      style: const TextStyle(fontSize: 13),
-                      onChanged: (v) => setState(() => _discount = double.tryParse(v) ?? 0),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        prefixText: '$cur ',
+                        prefixStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant),
+                        hintText: '0.00',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        filled: true,
+                        fillColor: isDark ? AppColors.darkSurface : AppColors.slate50,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: cs.primary, width: 1.5)),
+                      ),
+                      onChanged: (v) {
+                        final parsed = double.tryParse(v) ?? 0;
+                        final clamped = parsed.clamp(0, _subtotal).toDouble();
+                        setState(() => _discount = clamped);
+                        if (clamped != parsed) {
+                          final text = clamped == 0 ? '' : clamped.toStringAsFixed(2);
+                          _discountCtrl.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+                        }
+                      },
                     ),
                   ),
                 ],
@@ -403,8 +438,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
           children: [
             Container(
               width: 100, height: 100,
-              decoration: const BoxDecoration(color: AppColors.emerald50, shape: BoxShape.circle),
-              child: const Icon(Icons.check_circle_rounded, color: AppColors.emerald500, size: 56),
+              decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
+              child: Icon(Icons.check_circle_rounded, color: cs.primary, size: 56),
             ),
             const SizedBox(height: 24),
             Text('Sale Complete!', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),

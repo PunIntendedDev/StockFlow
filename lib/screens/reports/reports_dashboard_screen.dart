@@ -108,25 +108,23 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
     final totalCatVal = categories.fold(0.0, (s, c) => s + c.valuation);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Analytics'),
-        actions: [
-          // Timeline selector
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
+      appBar: AppBar(title: const Text('Analytics')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+        children: [
+          // Timeline selector — its own row so the AppBar title never gets
+          // squeezed/truncated on narrow screens.
+          SizedBox(
+            width: double.infinity,
             child: SegmentedButton<String>(
               showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12)),
+              style: SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 10)),
               segments: ['Today', 'Week', 'Month', 'Year'].map((t) => ButtonSegment(value: t, label: Text(t, style: const TextStyle(fontSize: 12)))).toList(),
               selected: {_timeline},
               onSelectionChanged: (s) => setState(() => _timeline = s.first),
             ),
           ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
-        children: [
+          const SizedBox(height: 16),
           // Hero metrics
           Row(children: [
             Expanded(child: _MetricCard(title: 'Revenue', value: '$cur${revenue.toStringAsFixed(2)}', icon: Icons.monetization_on_rounded, color: cs.primary, isDark: isDark)),
@@ -148,13 +146,13 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
             ),
             child: Column(
               children: [
                 SizedBox(
-                  height: 150,
+                  height: 160,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -178,7 +176,7 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
               ),
               child: Row(
@@ -194,7 +192,7 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('${(revenue > 0 ? (profit / revenue) * 100 : 0).toStringAsFixed(1)}%', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: cs.primary)),
-                      const Text('of revenue is profit', style: TextStyle(color: AppColors.lightTextSecondary, fontSize: 13)),
+                      Text('of revenue is profit', style: TextStyle(color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary, fontSize: 13)),
                     ],
                   ),
                 ],
@@ -211,7 +209,7 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
               ),
               child: Column(
@@ -257,14 +255,14 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
             Container(
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : Colors.white,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
               ),
               child: Column(
                 children: topList.asMap().entries.map((e) {
                   final rank = e.key + 1;
                   final item = e.value;
-                  final rankColors = [AppColors.amber500, AppColors.lightTextSecondary, AppColors.amber400];
+                  final rankColors = [AppColors.amber500, isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary, AppColors.amber400];
                   final rankColor = rank <= 3 ? rankColors[rank - 1] : cs.onSurfaceVariant;
                   return ListTile(
                     leading: Text('#$rank', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: rankColor)),
@@ -272,8 +270,8 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
                     subtitle: Text('SKU: ${item['product'].sku}'),
                     trailing: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: AppColors.emerald50, borderRadius: BorderRadius.circular(8)),
-                      child: Text('${item['qty']} sold', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.emerald600, fontSize: 13)),
+                      decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(8)),
+                      child: Text('${item['qty']} sold', style: TextStyle(fontWeight: FontWeight.w700, color: cs.primary, fontSize: 13)),
                     ),
                   );
                 }).toList(),
@@ -300,7 +298,7 @@ class _MetricCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
       ),
       child: Row(
@@ -316,7 +314,7 @@ class _MetricCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: color)),
-                Text(title, style: const TextStyle(fontSize: 11, color: AppColors.lightTextSecondary)),
+                Text(title, style: TextStyle(fontSize: 11, color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary)),
               ],
             ),
           ),
@@ -346,11 +344,8 @@ class _Bar extends StatelessWidget {
           width: 26,
           height: 120 * fraction,
           decoration: BoxDecoration(
-            gradient: isMax ? AppTheme.primaryGradient : LinearGradient(
-              colors: [cs.primary.withOpacity(0.4), cs.primary.withOpacity(0.25)],
-              begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            ),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+            color: isMax ? cs.primary : cs.primary.withOpacity(0.3),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
           ),
         ),
         const SizedBox(height: 6),

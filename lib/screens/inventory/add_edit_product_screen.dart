@@ -192,17 +192,17 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: _margin >= 0 ? AppColors.emerald50 : AppColors.red50,
+                color: _margin >= 0 ? cs.primaryContainer : cs.errorContainer,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 children: [
                   Icon(_margin >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                      size: 18, color: _margin >= 0 ? AppColors.emerald600 : AppColors.red500),
+                      size: 18, color: _margin >= 0 ? cs.primary : cs.error),
                   const SizedBox(width: 8),
                   Text(
                     'Profit Margin: $cur${_margin.toStringAsFixed(2)} per unit',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _margin >= 0 ? AppColors.emerald600 : AppColors.red500),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _margin >= 0 ? cs.primary : cs.error),
                   ),
                 ],
               ),

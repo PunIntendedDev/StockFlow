@@ -108,8 +108,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         children: [
           Container(
             width: 80, height: 80,
-            decoration: const BoxDecoration(color: AppColors.emerald50, shape: BoxShape.circle),
-            child: const Icon(Icons.mark_email_read_rounded, size: 40, color: AppColors.emerald600),
+            decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
+            child: Icon(Icons.mark_email_read_rounded, size: 40, color: cs.primary),
           ),
           const SizedBox(height: 24),
           Text('Check your inbox!', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),

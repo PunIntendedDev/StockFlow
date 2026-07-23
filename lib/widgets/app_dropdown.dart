@@ -196,20 +196,13 @@ class _DropdownSheet<T> extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: () => Navigator.pop(context, item.value),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(10),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? LinearGradient(
-                                colors: [
-                                  cs.primary.withOpacity(isDark ? 0.22 : 0.12),
-                                  cs.primary.withOpacity(isDark ? 0.10 : 0.04),
-                                ],
-                              )
-                            : null,
-                        borderRadius: BorderRadius.circular(14),
+                        color: isSelected ? cs.primary.withOpacity(isDark ? 0.16 : 0.08) : null,
+                        borderRadius: BorderRadius.circular(10),
                         border: isSelected
                             ? Border.all(color: cs.primary.withOpacity(0.35))
                             : null,

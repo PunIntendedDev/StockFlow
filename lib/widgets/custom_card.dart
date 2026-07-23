@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 
-/// Premium card with layered depth and gradient surface.
+/// Flat, bordered card matching the app's utilitarian design language.
 class CustomCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -23,20 +23,15 @@ class CustomCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final br = borderRadius ?? BorderRadius.circular(18);
-    final accent = accentColor ?? Theme.of(context).colorScheme.primary;
+    final br = borderRadius ?? BorderRadius.circular(10);
 
     final container = Container(
       decoration: BoxDecoration(
-        gradient: color != null
-            ? null
-            : AppTheme.cardSurfaceGradient(isDark),
-        color: color,
+        color: color ?? (isDark ? AppColors.darkCard : Colors.white),
         borderRadius: br,
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
-        boxShadow: AppTheme.cardShadowColored(accent),
       ),
       child: ClipRRect(
         borderRadius: br,

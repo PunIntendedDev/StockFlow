@@ -71,7 +71,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
-                child: ResponsiveContent(
+                child: Padding(
                   padding: pagePad,
                   child: _buildHeader(theme, cs, isDark, themeProvider),
                 ),
@@ -79,8 +79,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               SliverPadding(
                 padding: pagePad,
                 sliver: SliverToBoxAdapter(
-                  child: ResponsiveContent(
-                    child: Column(
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 16),
@@ -99,14 +98,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   value: '${_db.totalProductsCount}',
                                   icon: Icons.inventory_2_rounded,
                                   accentColor: AppColors.teal500,
-                                  isPositive: true,
                                 ),
                                 StatCard(
                                   title: 'Low Stock',
                                   value: '${_db.lowStockProductsCount}',
                                   icon: Icons.warning_amber_rounded,
                                   accentColor: AppColors.gold500,
-                                  isPositive: _db.lowStockProductsCount == 0,
+                                  isAlert: _db.lowStockProductsCount > 0,
                                   subtitle: _db.lowStockProductsCount > 0 ? 'Needs attention' : 'All clear',
                                 ),
                                 StatCard(
@@ -114,14 +112,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   value: '$cur${_db.todaySalesRevenue.toStringAsFixed(2)}',
                                   icon: Icons.payments_rounded,
                                   accentColor: AppColors.teal600,
-                                  isPositive: true,
                                 ),
                                 StatCard(
                                   title: 'Monthly Revenue',
                                   value: '$cur${_db.monthlySalesRevenue.toStringAsFixed(2)}',
                                   icon: Icons.insights_rounded,
                                   accentColor: AppColors.violet500,
-                                  isPositive: true,
                                 ),
                               ],
                             );
@@ -173,7 +169,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         SizedBox(height: MediaQuery.paddingOf(context).bottom + 88),
                       ],
                     ),
-                  ),
                 ),
               ),
             ],
@@ -198,10 +193,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
+                    color: cs.primary,
                     shape: BoxShape.circle,
-                    boxShadow: AppTheme.primaryGlow(cs.primary),
-                    border: Border.all(color: Colors.white.withOpacity(0.25), width: 2),
                   ),
                   child: Center(
                     child: Text(
@@ -255,7 +248,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: AppColors.coral500,
                           shape: BoxShape.circle,
                           border: Border.all(color: isDark ? AppColors.darkBg : Colors.white, width: 1.5),
-                          boxShadow: [BoxShadow(color: AppColors.coral500.withOpacity(0.5), blurRadius: 4)],
                         ),
                       ),
                     ),
@@ -269,16 +261,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  cs.primary.withOpacity(isDark ? 0.18 : 0.10),
-                  cs.primary.withOpacity(isDark ? 0.08 : 0.04),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: cs.primary.withOpacity(0.2)),
+              color: cs.primary.withOpacity(isDark ? 0.16 : 0.08),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -325,8 +311,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
-                    borderRadius: BorderRadius.circular(12),
+                    color: Theme.of(context).colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.receipt_long_rounded, color: Colors.white, size: 20),
                 ),
@@ -412,14 +398,9 @@ class _LowStockBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? [AppColors.gold600.withOpacity(0.18), AppColors.gold600.withOpacity(0.08)]
-              : [AppColors.gold50, Colors.white],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gold500.withOpacity(0.35)),
-        boxShadow: AppTheme.cardShadowColored(AppColors.gold500),
+        color: isDark ? AppColors.gold600.withOpacity(0.12) : AppColors.gold50,
+        borderRadius: BorderRadius.circular(10),
+        border: Border(left: BorderSide(color: AppColors.gold500, width: 3)),
       ),
       child: Row(
         children: [
@@ -470,7 +451,7 @@ class _EmptyActivity extends StatelessWidget {
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         gradient: AppTheme.cardSurfaceGradient(isDark),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
         boxShadow: AppTheme.cardShadow,
       ),
@@ -515,23 +496,18 @@ class _SaleTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: AppTheme.cardSurfaceGradient(isDark),
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? AppColors.darkCard : Colors.white,
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
-          boxShadow: AppTheme.cardShadow,
         ),
         child: Row(
           children: [
             Container(
-              width: 4,
+              width: 3,
               height: 44,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color, color.withOpacity(0.5)],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-                borderRadius: BorderRadius.circular(4),
+                color: color,
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
             const SizedBox(width: 14),
@@ -553,11 +529,8 @@ class _SaleTile extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [AppColors.teal500.withOpacity(0.15), AppColors.teal500.withOpacity(0.08)],
-                    ),
+                    color: AppColors.teal500.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.teal500.withOpacity(0.2)),
                   ),
                   child: Text(
                     'Paid',

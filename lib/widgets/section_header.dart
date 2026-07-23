@@ -23,50 +23,52 @@ class SectionHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Container(
-            width: 4,
-            height: 22,
-            decoration: BoxDecoration(
-              gradient: AppTheme.primaryGradient,
-              borderRadius: BorderRadius.circular(2),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: 3,
+              decoration: BoxDecoration(
+                color: cs.primary,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
+                  if (subtitle != null)
+                    Text(subtitle!, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            if (actionLabel != null && onAction != null)
+              TextButton.icon(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  backgroundColor: cs.primary.withOpacity(0.08),
                 ),
-                if (subtitle != null)
-                  Text(subtitle!, style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
-          if (actionLabel != null && onAction != null)
-            TextButton.icon(
-              onPressed: onAction,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                backgroundColor: cs.primary.withOpacity(0.08),
+                icon: Icon(Icons.arrow_forward_rounded, size: 14, color: cs.primary),
+                label: Text(
+                  actionLabel!,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cs.primary),
+                ),
               ),
-              icon: Icon(Icons.arrow_forward_rounded, size: 14, color: cs.primary),
-              label: Text(
-                actionLabel!,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cs.primary),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

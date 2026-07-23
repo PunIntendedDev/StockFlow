@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 
+/// A flat, high-contrast metric tile for the POS dashboard.
+///
+/// Deliberately utilitarian: a single border for definition (no shadow/glow
+/// stack), no decorative gradient washes, and no synthetic "trending up/down"
+/// badge — status is only ever shown when it's backed by real computed data
+/// (e.g. low-stock count), never as blanket decoration.
+///
+/// The optional status text lives in the top row as a small badge, not
+/// stacked under the value — that keeps every card's value/title block a
+/// uniform two lines, so cards never scale or align differently from one
+/// another depending on whether they happen to carry a status message.
 class StatCard extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
   final Color accentColor;
   final String? subtitle;
-  final bool? isPositive;
+  final bool isAlert;
 
   const StatCard({
     super.key,
@@ -16,152 +27,76 @@ class StatCard extends StatelessWidget {
     required this.icon,
     required this.accentColor,
     this.subtitle,
-    this.isPositive,
+    this.isAlert = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final statusColor = isAlert ? AppColors.coral600 : accentColor;
 
     return Container(
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: AppTheme.cardSurfaceGradient(isDark),
-        borderRadius: BorderRadius.circular(18),
+        color: isDark ? AppColors.darkCard : Colors.white,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+          color: isAlert
+              ? AppColors.coral500.withOpacity(0.5)
+              : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+          width: isAlert ? 1.5 : 1,
         ),
-        boxShadow: AppTheme.cardShadowColored(accentColor),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            // Subtle accent wash in corner
-            Positioned(
-              right: -20,
-              top: -20,
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      accentColor.withOpacity(isDark ? 0.15 : 0.12),
-                      accentColor.withOpacity(0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              accentColor.withOpacity(0.18),
-                              accentColor.withOpacity(0.08),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: accentColor.withOpacity(0.15)),
-                        ),
-                        child: Icon(icon, size: 18, color: accentColor),
-                      ),
-                      const Spacer(),
-                      if (isPositive != null) _StatusBadge(isPositive: isPositive!),
-                    ],
-                  ),
-                  const Spacer(),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.bottomLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            value,
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: accentColor,
-                              letterSpacing: -0.8,
-                              height: 1.1,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            title,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? AppColors.darkTextSecondary : AppColors.slate600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: accentColor.withOpacity(0.75),
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                        ],
-                      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: statusColor),
+              const Spacer(),
+              if (subtitle != null)
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(isDark ? 0.18 : 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      subtitle!,
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: statusColor),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ],
+                ),
+            ],
+          ),
+          const Spacer(),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.bottomLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: theme.colorScheme.onSurface,
+                letterSpacing: -0.6,
+                height: 1.1,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final bool isPositive;
-  const _StatusBadge({required this.isPositive});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isPositive ? AppColors.teal500 : AppColors.coral500;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isPositive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-            size: 11,
-            color: color,
           ),
-          const SizedBox(width: 2),
+          const SizedBox(height: 2),
           Text(
-            isPositive ? 'Good' : 'Alert',
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color),
+            title,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.darkTextSecondary : AppColors.slate600,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

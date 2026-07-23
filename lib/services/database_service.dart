@@ -19,6 +19,8 @@ class DatabaseService {
   // Shop Profile details
   String _ownerName = 'Shop Owner';
   String _shopName = 'My Shop';
+  String _logoUrl = '';
+  String _bannerUrl = '';
   String _userEmail = '';
   String _shopPhone = '';
   String _shopCategory = 'Retail';
@@ -27,6 +29,8 @@ class DatabaseService {
 
   String get ownerName => _ownerName;
   String get shopName => _shopName;
+  String get logoUrl => _logoUrl;
+  String get bannerUrl => _bannerUrl;
   String get userEmail => _userEmail.isNotEmpty ? _userEmail : (FirebaseAuth.instance.currentUser?.email ?? '');
   String get shopPhone => _shopPhone;
   String get shopCategory => _shopCategory;
@@ -84,6 +88,8 @@ class DatabaseService {
   void _clearData() {
     _ownerName = 'Shop Owner';
     _shopName = 'My Shop';
+    _logoUrl = '';
+    _bannerUrl = '';
     _userEmail = '';
     _shopPhone = '';
     _shopCategory = 'Retail';
@@ -105,6 +111,8 @@ class DatabaseService {
         final data = doc.data() ?? {};
         _ownerName = data['ownerName'] ?? 'Shop Owner';
         _shopName = data['shopName'] ?? 'My Shop';
+        _logoUrl = data['logoUrl'] ?? '';
+        _bannerUrl = data['bannerUrl'] ?? '';
         _userEmail = data['email'] ?? FirebaseAuth.instance.currentUser?.email ?? '';
         _shopPhone = data['phone'] ?? '';
         _shopCategory = data['category'] ?? 'Retail';
@@ -209,6 +217,18 @@ class DatabaseService {
     await ref.update({'currencySymbol': currencySymbol, 'taxRate': taxRate});
     _currencySymbol = currencySymbol;
     _taxRate = taxRate;
+    _notifyListeners();
+  }
+
+  Future<void> updateShopImages({
+    required String logoUrl,
+    required String bannerUrl,
+  }) async {
+    final ref = _shopRef;
+    if (ref == null) return;
+    await ref.update({'logoUrl': logoUrl, 'bannerUrl': bannerUrl});
+    _logoUrl = logoUrl;
+    _bannerUrl = bannerUrl;
     _notifyListeners();
   }
 
@@ -475,4 +495,3 @@ class DatabaseService {
     return true;
   }
 }
-

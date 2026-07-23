@@ -172,8 +172,8 @@ class AppTheme {
         color: cardColor,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: borderColor.withOpacity(0.8), width: 1),
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: borderColor, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -184,7 +184,8 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          minimumSize: const Size(64, 52),
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
           textStyle: font(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: 0.1),
         ).copyWith(
@@ -196,7 +197,8 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: primary,
           side: BorderSide(color: primary.withOpacity(0.6), width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          minimumSize: const Size(64, 52),
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
           textStyle: font(fontSize: 15, fontWeight: FontWeight.w600),
         ),
@@ -214,11 +216,11 @@ class AppTheme {
         filled: true,
         fillColor: isDark ? AppColors.darkCardAlt : AppColors.slate50,
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderColor)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderColor)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: primary, width: 2)),
-        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: colorScheme.error)),
-        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: colorScheme.error, width: 2)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: primary, width: 2)),
+        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colorScheme.error)),
+        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colorScheme.error, width: 2)),
         labelStyle: font(fontSize: 14, color: textSecondary, fontWeight: FontWeight.w500),
         hintStyle: font(fontSize: 14, color: textSecondary.withOpacity(0.55)),
         prefixIconColor: textSecondary,
@@ -229,7 +231,7 @@ class AppTheme {
         backgroundColor: primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
 
       chipTheme: ChipThemeData(
@@ -246,20 +248,20 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark ? AppColors.darkCard : AppColors.slate900,
         contentTextStyle: font(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w500),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         behavior: SnackBarBehavior.floating,
-        elevation: 8,
+        elevation: 4,
       ),
 
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
 
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       ),
 
       switchTheme: SwitchThemeData(
@@ -277,64 +279,58 @@ class AppTheme {
   }
 
   // ─── Gradient Helpers ─────────────────────────────────────────
+  // Kept as gradients for API compatibility with existing call sites, but
+  // collapsed to near-flat two-stop blends. A POS is a working tool, not a
+  // marketing surface — depth should come from borders/contrast, not color
+  // blending, so these read as flat solid fills rather than glossy cards.
   static LinearGradient get primaryGradient => const LinearGradient(
-    colors: [AppColors.teal700, AppColors.teal500],
+    colors: [AppColors.teal700, AppColors.teal600],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static LinearGradient get accentGradient => const LinearGradient(
-    colors: [AppColors.teal600, Color(0xFF0891B2)],
+    colors: [AppColors.teal600, AppColors.teal600],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static LinearGradient get successGradient => const LinearGradient(
-    colors: [AppColors.teal700, AppColors.teal500],
+    colors: [AppColors.teal700, AppColors.teal600],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static LinearGradient get warmGradient => const LinearGradient(
-    colors: [AppColors.gold600, AppColors.gold400],
+    colors: [AppColors.gold600, AppColors.gold600],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static LinearGradient cardSurfaceGradient(bool isDark) => LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
     colors: isDark
-        ? [AppColors.darkCard, AppColors.darkCardAlt]
-        : [Colors.white, AppColors.slate50],
+        ? [AppColors.darkCard, AppColors.darkCard]
+        : [Colors.white, Colors.white],
   );
 
   static LinearGradient scaffoldGradient(bool isDark) => LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
     colors: isDark
-        ? [AppColors.darkSurface, AppColors.darkBg]
-        : [const Color(0xFFFAFCFE), AppColors.lightBg],
+        ? [AppColors.darkBg, AppColors.darkBg]
+        : [AppColors.lightBg, AppColors.lightBg],
   );
 
   // ─── Shadow Helpers ───────────────────────────────────────────
-  static List<BoxShadow> get cardShadow => [
-    BoxShadow(color: AppColors.slate900.withOpacity(0.07), blurRadius: 12, offset: const Offset(0, 4)),
-  ];
+  // Minimal — a POS surface is mostly flat with a visible border; shadow is
+  // reserved for genuinely elevated/floating elements (FAB, nav bar, sheets).
+  static List<BoxShadow> get cardShadow => [];
 
-  static List<BoxShadow> cardShadowColored(Color color) => [
-    BoxShadow(color: color.withOpacity(0.16), blurRadius: 14, offset: const Offset(0, 5)),
-  ];
+  static List<BoxShadow> cardShadowColored(Color color) => [];
 
   static List<BoxShadow> get floatingShadow => [
-    BoxShadow(color: AppColors.slate900.withOpacity(0.14), blurRadius: 16, offset: const Offset(0, 6)),
+    BoxShadow(color: AppColors.slate900.withOpacity(0.12), blurRadius: 12, offset: const Offset(0, 4)),
   ];
 
-  static List<BoxShadow> get inputShadow => [
-    BoxShadow(color: AppColors.slate900.withOpacity(0.03), blurRadius: 6, offset: const Offset(0, 1)),
-  ];
+  static List<BoxShadow> get inputShadow => [];
 
-  static List<BoxShadow> primaryGlow(Color color) => [
-    BoxShadow(color: color.withOpacity(0.35), blurRadius: 12, offset: const Offset(0, 4)),
-  ];
+  static List<BoxShadow> primaryGlow(Color color) => [];
 }

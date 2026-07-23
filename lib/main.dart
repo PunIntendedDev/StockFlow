@@ -78,8 +78,8 @@ class _LoadingGate extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                gradient: AppTheme.primaryGradient,
-                borderRadius: BorderRadius.circular(22),
+                color: isDark ? AppColors.teal500 : AppColors.teal600,
+                borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(Icons.inventory_2_rounded, color: Colors.white, size: 36),
             ),

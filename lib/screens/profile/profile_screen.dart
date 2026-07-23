@@ -18,6 +18,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late TextEditingController _shopCtrl;
   late TextEditingController _phoneCtrl;
   late TextEditingController _emailCtrl;
+  late TextEditingController _logoCtrl;
+  late TextEditingController _bannerCtrl;
   bool _isEditing = false;
   bool _isLoading = false;
 
@@ -28,6 +30,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _shopCtrl = TextEditingController(text: _db.shopName);
     _phoneCtrl = TextEditingController(text: _db.shopPhone);
     _emailCtrl = TextEditingController(text: _db.userEmail);
+    _logoCtrl = TextEditingController(text: _db.logoUrl);
+    _bannerCtrl = TextEditingController(text: _db.bannerUrl);
     _db.addListener(_onDbChange);
   }
 
@@ -38,6 +42,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _shopCtrl.dispose();
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
+    _logoCtrl.dispose();
+    _bannerCtrl.dispose();
     super.dispose();
   }
 
@@ -48,6 +54,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _shopCtrl.text = _db.shopName;
         _phoneCtrl.text = _db.shopPhone;
         _emailCtrl.text = _db.userEmail;
+        _logoCtrl.text = _db.logoUrl;
+        _bannerCtrl.text = _db.bannerUrl;
       });
     }
   }
@@ -68,6 +76,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         shopName: _shopCtrl.text.trim(),
         phone: _phoneCtrl.text.trim(),
         email: _emailCtrl.text.trim(),
+      );
+      await _db.updateShopImages(
+        logoUrl: _logoCtrl.text.trim(),
+        bannerUrl: _bannerCtrl.text.trim(),
       );
       if (mounted) {
         setState(() {
@@ -114,6 +126,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _shopCtrl.text = _db.shopName;
                   _phoneCtrl.text = _db.shopPhone;
                   _emailCtrl.text = _db.userEmail;
+                  _logoCtrl.text = _db.logoUrl;
+                  _bannerCtrl.text = _db.bannerUrl;
                 }
                 _isEditing = !_isEditing;
               });
@@ -123,42 +137,79 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: EdgeInsets.zero,
         child: Form(
           key: _formKey,
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              // Large Avatar
-              Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  shape: BoxShape.circle,
-                  boxShadow: AppTheme.primaryGlow(cs.primary),
+              // Banner
+              AnimatedBuilder(
+                animation: _logoCtrl, // rebuild-on-typing proxy; banner also listens below
+                builder: (context, _) => SizedBox(
+                  height: 120,
+                  width: double.infinity,
+                  child: _bannerCtrl.text.isNotEmpty
+                      ? Image.network(
+                          _bannerCtrl.text,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(color: cs.primary.withOpacity(isDark ? 0.18 : 0.10)),
+                        )
+                      : Container(color: cs.primary.withOpacity(isDark ? 0.18 : 0.10)),
                 ),
-                child: Center(
-                  child: Text(
-                    _initials(_db.ownerName),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 32,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                child: Column(
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -46),
+                      child: Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(
+                          color: cs.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: isDark ? AppColors.darkBg : AppColors.lightBg, width: 4),
+                        ),
+                        child: ClipOval(
+                          child: AnimatedBuilder(
+                            animation: _bannerCtrl,
+                            builder: (context, _) => _logoCtrl.text.isNotEmpty
+                                ? Image.network(
+                                    _logoCtrl.text,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Center(
+                                      child: Text(
+                                        _initials(_db.ownerName),
+                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 32),
+                                      ),
+                                    ),
+                                  )
+                                : Center(
+                                    child: Text(
+                                      _initials(_db.ownerName),
+                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 32),
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                _db.shopName.isNotEmpty ? _db.shopName : 'My Shop',
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              Text(
-                _db.shopCategory,
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 28),
+                    Transform.translate(
+                      offset: const Offset(0, -30),
+                      child: Column(
+                        children: [
+                          Text(
+                            _db.shopName.isNotEmpty ? _db.shopName : 'My Shop',
+                            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          Text(
+                            _db.shopCategory,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
 
               // Card containing profile details
               Container(

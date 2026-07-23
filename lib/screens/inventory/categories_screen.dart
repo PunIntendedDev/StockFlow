@@ -148,7 +148,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 buttonLabel: 'Add Category',
                 onAction: () => _showAddEditDialog(),
               )
-            : ResponsiveContent(
+            : Padding(
                 padding: pagePad,
                 child: ListView(
                   padding: const EdgeInsets.only(top: 8, bottom: 88),
@@ -236,23 +236,18 @@ class _CategoryTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: AppTheme.cardSurfaceGradient(isDark),
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? AppColors.darkCard : Colors.white,
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
-          boxShadow: AppTheme.cardShadowColored(color),
         ),
         child: Row(
           children: [
             Container(
-              width: 4,
+              width: 3,
               height: 48,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color, color.withOpacity(0.5)],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-                borderRadius: BorderRadius.circular(4),
+                color: color,
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
             const SizedBox(width: 14),
@@ -260,13 +255,8 @@ class _CategoryTile extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color.withOpacity(0.18), color.withOpacity(0.08)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: color.withOpacity(0.15)),
+                color: color.withOpacity(isDark ? 0.22 : 0.12),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(Icons.category_rounded, size: 22, color: color),
             ),
@@ -344,12 +334,13 @@ class _StatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: color)),
         const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.lightTextSecondary)),
+        Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary)),
       ],
     );
   }

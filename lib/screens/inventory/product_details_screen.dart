@@ -230,7 +230,7 @@ class _HeroFallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(gradient: AppTheme.primaryGradient),
+      decoration: BoxDecoration(color: cs.primary),
       child: Center(
         child: Text(name.isNotEmpty ? name[0].toUpperCase() : '?', style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w800, color: Colors.white)),
       ),
@@ -262,7 +262,7 @@ class _MetricCard extends StatelessWidget {
             Icon(icon, size: 18, color: color),
             const SizedBox(height: 6),
             Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: color)),
-            Text(label, style: const TextStyle(fontSize: 10, color: AppColors.lightTextSecondary)),
+            Text(label, style: TextStyle(fontSize: 10, color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary)),
           ],
         ),
       ),
@@ -310,7 +310,7 @@ class _InfoTile extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: cs.primary),
           const SizedBox(width: 12),
-          Text(label, style: const TextStyle(color: AppColors.lightTextSecondary, fontSize: 13)),
+          Text(label, style: TextStyle(color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary, fontSize: 13)),
           const Spacer(),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
         ],
