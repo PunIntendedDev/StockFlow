@@ -1,7 +1,9 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart'; 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../theme.dart';
 import '../../routes.dart';
 
@@ -41,10 +43,26 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
+      
+      // Set display name if missing
+      final user = userCredential.user;
+      if (user != null && user.displayName == null) {
+        final doc = await FirebaseFirestore.instance
+            .collection('shops')
+            .doc(user.uid)
+            .get();
+        if (doc.exists) {
+          final ownerName = doc.data()?['ownerName'] as String?;
+          if (ownerName != null && ownerName.isNotEmpty) {
+            await user.updateDisplayName(ownerName);
+          }
+        }
+      }
+      
       if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
     } on FirebaseAuthException catch (e) {
       if (mounted) {
@@ -229,6 +247,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],  // ← ADDED
                   decoration: const InputDecoration(
                     labelText: 'Email Address',
                     prefixIcon: Icon(Icons.email_outlined),
@@ -243,6 +262,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  autofillHints: const [AutofillHints.password],  // ← ADDED
                   decoration: InputDecoration(
                     labelText: 'Password',
                     prefixIcon: const Icon(Icons.lock_outline_rounded),

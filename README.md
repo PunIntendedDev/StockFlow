@@ -2,6 +2,8 @@
 
 A Flutter + Firebase inventory management and point-of-sale (POS) system for small shops — built with a Firestore realtime backend, a utilitarian POS-oriented UI, and support for both light and dark themes.
 
+**[View the Live App Here!](https://stockflow-4d198.web.app)**
+
 ## Features
 
 - **Dashboard** — at-a-glance shop overview: product count, low-stock count, today's sales, monthly revenue, and recent transactions.

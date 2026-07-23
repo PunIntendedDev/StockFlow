@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';  // ← ADD THIS
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../theme.dart';
@@ -73,7 +74,13 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
       );
       final user = cred.user;
       if (user != null) {
+        // ✅ Set display name BEFORE sending verification email
         await user.updateDisplayName(_nameCtrl.text.trim());
+        
+        // ✅ Force refresh token to update display name
+        await user.reload();
+        
+        // ✅ Save to Firestore
         await FirebaseFirestore.instance.collection('shops').doc(user.uid).set({
           'ownerName': _nameCtrl.text.trim(),
           'shopName': _shopNameCtrl.text.trim(),
@@ -86,6 +93,9 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
           'taxRate': 0.08,
           'createdAt': FieldValue.serverTimestamp(),
         });
+        
+        // ✅ Send verification email (optional but recommended)
+        await user.sendEmailVerification();
       }
       if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
     } on FirebaseAuthException catch (e) {
@@ -104,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
   String _mapError(String code) {
     switch (code) {
       case 'email-already-in-use': return 'An account already exists for this email.';
-      case 'weak-password': return 'Password is too weak. Use at least 8 characters.';
+      case 'weak-password': return 'Password is too weak. Use at least 6 characters.';
       case 'invalid-email': return 'Invalid email address.';
       default: return 'Registration failed. Please try again.';
     }
@@ -113,7 +123,11 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
   void _showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(children: [const Icon(Icons.error_outline_rounded, color: Colors.white, size: 18), const SizedBox(width: 10), Expanded(child: Text(msg))]),
+        content: Row(children: [
+          const Icon(Icons.error_outline_rounded, color: Colors.white, size: 18),
+          const SizedBox(width: 10),
+          Expanded(child: Text(msg))
+        ]),
         backgroundColor: AppColors.red500,
       ),
     );
@@ -215,7 +229,11 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
           const SizedBox(height: 28),
           TextFormField(
             controller: _shopNameCtrl,
-            decoration: const InputDecoration(labelText: 'Shop Name', prefixIcon: Icon(Icons.storefront_rounded)),
+            autofillHints: const [AutofillHints.organizationName],  // ← ADDED
+            decoration: const InputDecoration(
+              labelText: 'Shop Name',
+              prefixIcon: Icon(Icons.storefront_rounded),
+            ),
             validator: (v) => v == null || v.isEmpty ? 'Please enter your shop name' : null,
           ),
           const SizedBox(height: 16),
@@ -236,7 +254,11 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
           TextFormField(
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Phone Number (optional)', prefixIcon: Icon(Icons.phone_outlined)),
+            autofillHints: const [AutofillHints.telephoneNumber],  // ← ADDED
+            decoration: const InputDecoration(
+              labelText: 'Phone Number (optional)',
+              prefixIcon: Icon(Icons.phone_outlined),
+            ),
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -281,14 +303,22 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
           const SizedBox(height: 28),
           TextFormField(
             controller: _nameCtrl,
-            decoration: const InputDecoration(labelText: 'Owner Full Name', prefixIcon: Icon(Icons.person_outline_rounded)),
+            autofillHints: const [AutofillHints.name],  // ← ADDED
+            decoration: const InputDecoration(
+              labelText: 'Owner Full Name',
+              prefixIcon: Icon(Icons.person_outline_rounded),
+            ),
             validator: (v) => v == null || v.isEmpty ? 'Please enter your name' : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _emailCtrl,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Business Email', prefixIcon: Icon(Icons.email_outlined)),
+            autofillHints: const [AutofillHints.email],  // ← ADDED
+            decoration: const InputDecoration(
+              labelText: 'Business Email',
+              prefixIcon: Icon(Icons.email_outlined),
+            ),
             validator: (v) {
               if (v == null || v.isEmpty) return 'Please enter your email';
               if (!RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) return 'Invalid email address';
@@ -299,6 +329,7 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
           TextFormField(
             controller: _passCtrl,
             obscureText: _obscurePass,
+            autofillHints: const [AutofillHints.password],  // ← ADDED
             decoration: InputDecoration(
               labelText: 'Password',
               prefixIcon: const Icon(Icons.lock_outline_rounded),
