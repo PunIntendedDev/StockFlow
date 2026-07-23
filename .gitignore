@@ -67,7 +67,6 @@ web/*.js.deps
 web/*.js.map
 web/*.part.js
 web/*.pre.js
-web/icons/
 
 # Windows
 Thumbs.db
