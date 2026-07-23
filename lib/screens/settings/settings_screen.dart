@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/database_service.dart';
@@ -224,10 +225,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
                 ),
                 const Divider(height: 1),
-                const ListTile(
-                  leading: Icon(Icons.info_outline_rounded, color: AppColors.indigo500),
-                  title: Text('About StockFlow', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('Version 1.0.0 • Firebase Connected', style: TextStyle(fontSize: 12)),
+                ListTile(
+                  leading: const Icon(Icons.info_outline_rounded, color: AppColors.indigo500),
+                  title: const Text('About StockFlow', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text('Version 1.0.0 • Firebase Connected', style: TextStyle(fontSize: 12)),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _showAboutDialog,
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -238,6 +241,112 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  static const String _repoUrl = 'https://github.com/PunIntendedDev/StockFlow';
+
+  void _showAboutDialog() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return Container(
+          margin: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Theme.of(ctx).colorScheme.surface,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: AppTheme.floatingShadow,
+          ),
+          child: DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.5,
+            maxChildSize: 0.9,
+            builder: (_, ctrl) => ListView(
+              controller: ctrl,
+              padding: const EdgeInsets.all(24),
+              children: [
+                Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)))),
+                const SizedBox(height: 20),
+                Row(children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(ctx).colorScheme.primary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.inventory_2_rounded, color: Colors.white, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Text('StockFlow', style: Theme.of(ctx).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                ]),
+                const SizedBox(height: 6),
+                Text('Version 1.0.0 • Firebase Connected', style: Theme.of(ctx).textTheme.bodyMedium),
+                const Divider(height: 28),
+                Text(
+                  'A simple inventory and sales management app for small businesses, '
+                  'built with Flutter and Firebase.',
+                  style: Theme.of(ctx).textTheme.bodyLarge,
+                ),
+                const Divider(height: 24),
+                _totalRow('Version', '1.0.0'),
+                _totalRow('Backend', 'Firebase'),
+                const SizedBox(height: 8),
+                Text('Repository', style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () async {
+                    await Clipboard.setData(const ClipboardData(text: _repoUrl));
+                    if (ctx.mounted) {
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        const SnackBar(content: Text('Repository link copied')),
+                      );
+                    }
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkBg : AppColors.lightBg,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _repoUrl,
+                            style: const TextStyle(fontSize: 12.5, color: AppColors.indigo500),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.copy_rounded, size: 16, color: AppColors.indigo500),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _totalRow(String label, String value, {bool bold = false, Color? color}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: bold ? const TextStyle(fontWeight: FontWeight.w700, fontSize: 16) : null),
+          Text(value, style: TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, fontSize: bold ? 18 : 14, color: color)),
         ],
       ),
     );

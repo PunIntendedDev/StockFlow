@@ -5,6 +5,7 @@ import '../../models/product.dart';
 import '../../models/sale.dart';
 import '../../services/database_service.dart';
 import '../../widgets/animated_bottom_nav.dart';
+import '../../widgets/empty_state.dart';
 import '../../theme.dart';
 
 class NewSaleScreen extends StatefulWidget {
@@ -177,7 +178,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
         ),
         Expanded(
           child: products.isEmpty
-              ? const Center(child: Text('No products found.'))
+              ? EmptyState(
+                  icon: Icons.inventory_2_outlined,
+                  title: _searchQuery.isNotEmpty ? 'No products found' : 'No products yet',
+                  subtitle: _searchQuery.isNotEmpty ? 'Try a different search term.' : 'Add products from the Inventory tab to start selling.',
+                )
               : GridView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(

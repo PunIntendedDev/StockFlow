@@ -5,6 +5,7 @@ import '../../models/product.dart';
 import '../../models/category.dart';
 import '../../services/database_service.dart';
 import '../../widgets/stock_badge.dart';
+import '../../widgets/empty_state.dart';
 import '../../theme.dart';
 import '../../routes.dart';
 
@@ -51,7 +52,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_product == null) {
-      return Scaffold(appBar: AppBar(title: const Text('Product')), body: const Center(child: Text('Product not found.')));
+      return Scaffold(
+        appBar: AppBar(title: const Text('Product')),
+        body: const EmptyState(
+          icon: Icons.inventory_2_outlined,
+          title: 'Product not found',
+          subtitle: 'This product may have been removed or is no longer available.',
+        ),
+      );
     }
 
     final theme = Theme.of(context);

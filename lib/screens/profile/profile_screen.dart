@@ -210,6 +210,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
+                  ],
+                ),
+              ),  
 
               // Card containing profile details
               Container(
@@ -262,6 +265,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _logoCtrl,
+                      enabled: _isEditing,
+                      decoration: InputDecoration(
+                        labelText: 'Logo Image URL (optional)',
+                        prefixIcon: const Icon(Icons.image_outlined),
+                        suffixIcon: _isEditing && _logoCtrl.text.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear_rounded),
+                                onPressed: () => setState(() => _logoCtrl.clear()),
+                              )
+                            : null,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _bannerCtrl,
+                      enabled: _isEditing,
+                      decoration: InputDecoration(
+                        labelText: 'Banner Image URL (optional)',
+                        prefixIcon: const Icon(Icons.panorama_outlined),
+                        suffixIcon: _isEditing && _bannerCtrl.text.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear_rounded),
+                                onPressed: () => setState(() => _bannerCtrl.clear()),
+                              )
+                            : null,
+                      ),
+                      onChanged: (_) => setState(() {}),
                     ),
                   ],
                 ),

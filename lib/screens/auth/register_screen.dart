@@ -21,6 +21,8 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
   // Step 1 — Shop Info
   final _shopNameCtrl  = TextEditingController();
   final _phoneCtrl     = TextEditingController();
+  final _logoCtrl      = TextEditingController();
+  final _bannerCtrl    = TextEditingController();
   String? _selectedCategory;
   final _step1Key = GlobalKey<FormState>();
 
@@ -44,6 +46,8 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
   void dispose() {
     _shopNameCtrl.dispose();
     _phoneCtrl.dispose();
+    _logoCtrl.dispose();
+    _bannerCtrl.dispose();
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _passCtrl.dispose();
@@ -75,6 +79,8 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
           'shopName': _shopNameCtrl.text.trim(),
           'phone': _phoneCtrl.text.trim(),
           'category': _selectedCategory,
+          'logoUrl': _logoCtrl.text.trim(),
+          'bannerUrl': _bannerCtrl.text.trim(),
           'email': _emailCtrl.text.trim(),
           'currencySymbol': '\$',
           'taxRate': 0.08,
@@ -232,6 +238,30 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
             keyboardType: TextInputType.phone,
             decoration: const InputDecoration(labelText: 'Phone Number (optional)', prefixIcon: Icon(Icons.phone_outlined)),
           ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _logoCtrl,
+            decoration: InputDecoration(
+              labelText: 'Logo Image URL (optional)',
+              prefixIcon: const Icon(Icons.image_outlined),
+              suffixIcon: _logoCtrl.text.isNotEmpty
+                  ? IconButton(icon: const Icon(Icons.clear_rounded), onPressed: () => setState(() => _logoCtrl.clear()))
+                  : null,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _bannerCtrl,
+            decoration: InputDecoration(
+              labelText: 'Banner Image URL (optional)',
+              prefixIcon: const Icon(Icons.panorama_outlined),
+              suffixIcon: _bannerCtrl.text.isNotEmpty
+                  ? IconButton(icon: const Icon(Icons.clear_rounded), onPressed: () => setState(() => _bannerCtrl.clear()))
+                  : null,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
           const SizedBox(height: 24),
         ],
       ),
@@ -307,7 +337,9 @@ class _RegisterScreenState extends State<RegisterScreen> with TickerProviderStat
               _reviewRow(theme, Icons.category_outlined, 'Category', _selectedCategory ?? '—'),
               _reviewRow(theme, Icons.phone_outlined, 'Phone', _phoneCtrl.text.isEmpty ? 'Not provided' : _phoneCtrl.text),
               _reviewRow(theme, Icons.person_outline_rounded, 'Owner', _nameCtrl.text),
-              _reviewRow(theme, Icons.email_outlined, 'Email', _emailCtrl.text, isLast: true),
+              _reviewRow(theme, Icons.email_outlined, 'Email', _emailCtrl.text),
+              _reviewRow(theme, Icons.image_outlined, 'Logo', _logoCtrl.text.isEmpty ? 'Not provided' : _logoCtrl.text),
+              _reviewRow(theme, Icons.panorama_outlined, 'Banner', _bannerCtrl.text.isEmpty ? 'Not provided' : _bannerCtrl.text, isLast: true),
             ],
           ),
         ),
